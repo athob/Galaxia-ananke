@@ -365,7 +365,7 @@ void runModel(SurveyDesign &sur, IsochroneDB& ic, Parameters &All)
 		cout << All.sat_list[i].first << "  Sat No="
 				<< All.sat_list[i].second << endl;
 
-		Satellite Sat(All.inputDir+All.sat_list[i].first, 0, All.sat_list[i].second, All.hdim, All.nres);
+		Satellite Sat(All.inputDir+All.sat_list[i].first, 0, All.sat_list[i].second, All.hdim);
 		Sat.spawn1(sur, imf, ic, All.fSample, All.seed + i + 100);
 		cout << "-----------Done---------------" << endl;
 	}

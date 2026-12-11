@@ -22,6 +22,8 @@
 
 #include <utility>
 #include <iostream>
+#include <fstream>
+#include <cstdlib>
 #include "Satellite.h"
 #include "Functions.h"
 #include "ebfvector.hpp"
@@ -375,10 +377,18 @@ void Satellite::initialize(int size1)
 	if(debug) cout<<"Particles="<<nsize<<endl;
 }
 
-Satellite::Satellite(const string& fname, int sat_no, int satID1,int hdim1,int nres1)
+// The file of the kernels of a file of particles has the name of the latter with the dimension of the kernels inserted
+// before its extension: sim.ebf gives sim_d6_den.ebf.
+string kernel_file_name(const string &fname,int hdim)
+{
+	string s(fname);
+	s.insert(s.find(".ebf"),"_d"+std::to_string(hdim)+"_den");
+	return s;
+}
+
+Satellite::Satellite(const string& fname, int sat_no, int satID1,int hdim1)
 {
 	hdim=hdim1;
-	nres=nres1;
 	satID = satID1;
 	pBegin = NULL;
 	pEnd = NULL;
@@ -463,25 +473,13 @@ void Satellite::readEbfFile(const string &fname, int sat_no)
 	}
 	cout << endl;
 */
-	string s(fname);
-	if(hdim==3)
-		if(nres==32)  // TODO Note for self: this is the only place where nres is used... feels like its usage could be entirely discarded
-			s.insert(s.find(".ebf"),"_d3n32_den");
-		else if(nres==64)
-			s.insert(s.find(".ebf"),"_d3n64_den");
-		else if(nres==128)
-			s.insert(s.find(".ebf"),"_d3n128_den");
-		else
-			s.insert(s.find(".ebf"),"_d3n8_den");
-	else
-		if(nres==32)
-			s.insert(s.find(".ebf"),"_d6n32_den");
-		else if(nres==64)
-			s.insert(s.find(".ebf"),"_d6n64_den");
-		else if(nres==128)
-			s.insert(s.find(".ebf"),"_d6n128_den");
-		else
-			s.insert(s.find(".ebf"),"_d6n8_den");
+	string s=kernel_file_name(fname,hdim);
+	if(!ifstream(s.c_str()).good())
+	{
+		cout<<"Kernels file "<<s<<" not found: it is named after the file of the particles, with _d"<<hdim
+				<<"_den before its extension"<<endl;
+		exit(1);
+	}
 
 	ebf::EbfVector<float> fb_hcubic(s,"/H_cubic");
 	if(fb_hcubic.rank()==1)

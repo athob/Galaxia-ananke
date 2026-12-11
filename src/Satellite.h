@@ -26,11 +26,12 @@
 #include "SurveyDesign.h"
 
 void load_sat_list(int halo_no,vector<pair<int,int> > &sat_list);
+string kernel_file_name(const string &fname,int hdim);
 
 class Satellite
 {
 public:
-	Satellite(const string &fname,int sat_no,int satID1,int hdim1,int nres1);
+	Satellite(const string &fname,int sat_no,int satID1,int hdim1);
 	~Satellite();
 	void initialize_stellar_data(Sampler& imf,IsochroneDB &ic);
 	void spawn1(SurveyDesign &sur, Sampler& imf,IsochroneDB &ic,double fSample,int seed1);
@@ -41,7 +42,7 @@ public:
     double mass() {return m_tot;};
 	double light() {return l_tot_v;};
 public:
-	int nsize,items,hdim,nres;
+	int nsize,items,hdim;
 	vector<ParticleTag> tags;
     ParticleStar* part;
 	double* data;
