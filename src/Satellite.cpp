@@ -143,7 +143,17 @@ Satellite::~Satellite()
 	delete[] part;
 }
 
-double kernel_func(double x)
+//density of the distance x between a star and its particle, in units of the size of the kernel of the particle: the stars
+//follow an Epanechnikov kernel, whose density is proportional to 1-x^2 inside a ball of radius 1 in the hdim dimensions of the
+//kernel, when the direction of the offset is drawn isotropically, independently of its distance x, so that x has the density
+//of the volume of the shells of the ball, x^(hdim-1), times 1-x^2
+double kernel_func_3d(double x)
+{
+	double x2=x*x;
+	return (1-x2)*x2;
+}
+
+double kernel_func_6d(double x)
 {
 	double x2=x*x;
 	return (1-x2)*x2*x2*x;
@@ -155,7 +165,7 @@ void Satellite::spawn1(SurveyDesign &sur, Sampler& imf,IsochroneDB &ic,double fS
 	double distMod,distModMax;
 	double mmin, mmax, frac;
 	//initialize_stellar_data(imf, ic);  //not needed for simulated star particles
-	Sampler kerSampler(1000,0.0,1.0,kernel_func,0);
+	Sampler kerSampler(1000,0.0,1.0,(hdim==3)?kernel_func_3d:kernel_func_6d,0);
 	double pr[6];
 	Normaldev randomn(0.0,1.0,seed1);
 	Ran randomu(seed1+12);
@@ -230,7 +240,7 @@ void Satellite::spawn1(SurveyDesign &sur, Sampler& imf,IsochroneDB &ic,double fS
 					Star.pos(i)=Part->Pos[i]-sur.posC[i];  //start by placing each particle at the location of the parent
 
 
-				//compute a random unit vector in 6D by sampling the normal distribution six times
+				//compute a random unit vector in hdim dimensions by sampling the normal distribution hdim times
 				double temp=0.0,temp1=0.0;
 				for(int i=0;i<hdim;++i)
 				{
